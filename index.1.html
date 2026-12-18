@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1D3A">
+  <title>Student login · Brocamp Campus</title>
+  <style>
+    :root {
+      --midnight: #0B1D3A;
+      --frost: #EAF4FF;
+      --gold: #E0A526;
+      --berry: #9B1B4B;
+      --muted: #61708a;
+      font-family: "Inter", "Segoe UI", "Lato", Arial, sans-serif;
+      color: var(--midnight);
+      background: #fbfdff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+    body, h1, p { margin: 0; }
+    svg { display: block; }
+    a { color: var(--berry); font-weight: 700; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    ::selection { background: #ffe2a2; color: var(--midnight); }
+
+    .portal {
+      display: grid;
+      grid-template-columns: 53fr 47fr;
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+
+    /* The postcard is built in layers so the lettering and character keep
+       their proportions when the night sky changes shape. */
+    .postcard {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 86% 60% at 52% 82%, #819edc 0%, #345c99 42%, transparent 93%),
+        linear-gradient(172deg, var(--midnight) 4%, #102a55 40%, #264d86 78%);
+    }
+    .postcard > svg, .snow {
+      position: absolute;
+      pointer-events: none;
+      width: 100%;
+      left: 0;
+    }
+    .garlands { top: 0; height: 15.5%; overflow: visible; z-index: 1; }
+    .wire { fill: none; stroke: #617595; stroke-width: 2.3; }
+    .bulb {
+      fill: var(--glass);
+      transition: fill .4s, filter .4s;
+    }
+    .ice { --glass: #7395bf; --lit: #c0f6ff; --glow: #5dcfff; }
+    .pink { --glass: #a95373; --lit: #ff9aa9; --glow: #ff416f; }
+    .amber { --glass: #b2925a; --lit: #fff5a9; --glow: #ffbf31; }
+    .portal:has(#phone:valid) .first .bulb,
+    .portal:has(#password:valid) .second .bulb {
+      fill: var(--lit);
+      filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 11px var(--glow));
+    }
+    .compact { display: none; }
+    .stars { inset-block: 0; height: 100%; }
+    .postcard .greeting {
+      left: 50%;
+      top: 31.8%;
+      width: 86%;
+      height: 32%;
+      overflow: visible;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 4px 1px #07152e30);
+    }
+    .village, .snowman { bottom: 0; height: 54%; }
+    .snowman { z-index: 1; }
+    .snow { height: 100%; top: 0; overflow: hidden; }
+    .snow svg {
+      position: absolute;
+      width: calc(100% + 80px);
+      left: -40px;
+      height: 200%;
+      top: -100%;
+      animation: falling 29s linear infinite;
+    }
+    .snow .near { animation-duration: 17s; animation-delay: -8s; }
+    .portal:has(input:focus) .snow svg { animation-play-state: paused; }
+    @keyframes falling {
+      0% { transform: translate(0, 0); }
+      26% { transform: translate(18px, 13%); }
+      70% { transform: translate(-23px, 35%); }
+      100% { transform: translate(0, 50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .snow svg { animation: none; }
+    }
+
+    /* Login */
+    .login {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 64px 11%;
+      background: radial-gradient(ellipse at 45% 45%, white 30%, #f6faff 100%);
+    }
+    .corner {
+      position: absolute;
+      color: #e4effb;
+      pointer-events: none;
+      width: 32%;
+    }
+    .top-corner { top: -4%; right: -6%; }
+    .bottom-corner { bottom: -5%; left: -6%; transform: rotate(180deg); }
+    .content {
+      position: relative;
+      width: 100%;
+      max-width: 426px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .28em;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -.036em;
+      line-height: 1;
+      margin-bottom: clamp(40px, 6vh, 68px);
+    }
+    .brand svg {
+      width: 1.68em;
+      margin: -.6em -.1em -.1em -.34em;
+      overflow: visible;
+    }
+    h1 {
+      font-size: clamp(38px, 3.4vw, 50px);
+      line-height: 1.14;
+      font-weight: 900;
+      letter-spacing: -.032em;
+    }
+    .intro { font-size: 17px; margin-top: 12px; line-height: 1.55; color: var(--muted); }
+    form { margin-top: clamp(31px, 4.5vh, 46px); }
+    .field { position: relative; }
+    .field + .field { margin-top: 29px; }
+    label { display: block; width: fit-content; margin-bottom: 10px; font-size: 15.5px; font-weight: 700; }
+    .control {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-height: 58px;
+      background: white;
+      border: 1.5px solid #ccd7e6;
+      border-radius: 12px;
+      padding: 0 18px;
+      color: #667995;
+      box-shadow: 0 2px 4px #0b1d3a04;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .control svg { flex: none; width: 21px; height: 21px; }
+    .prefix {
+      color: var(--midnight);
+      font-weight: 700;
+      padding-right: 14px;
+      line-height: 22px;
+      border-right: 1px solid #d4ddeb;
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 54px;
+      font: inherit;
+      font-size: 16px;
+      color: var(--midnight);
+      background: transparent;
+      border: 0;
+      padding: 0;
+      caret-color: var(--berry);
+    }
+    input:focus { outline: none; }
+    input::placeholder { color: #7989a2; opacity: 1; }
+    .control:focus-within { border-color: #486a9f; box-shadow: 0 0 0 4px #eaf4ff; }
+    .control:has(input:invalid:not(:placeholder-shown)) { border-color: var(--berry); }
+    .error {
+      position: absolute;
+      top: 100%;
+      left: 1px;
+      color: var(--berry);
+      font-size: 13px;
+      line-height: 24px;
+      visibility: hidden;
+    }
+    .field:has(input:invalid:not(:placeholder-shown)) .error { visibility: visible; }
+    .help { margin-top: 16px; text-align: right; font-size: 15px; }
+    .submit {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      height: 58px;
+      margin-top: 29px;
+      background: #cb8da6;
+      color: white;
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 18px;
+      cursor: not-allowed;
+      transition: background .22s, box-shadow .22s, transform .15s;
+    }
+    form:valid .submit { background: var(--berry); cursor: pointer; box-shadow: 0 7px 18px #9b1b4b29; }
+    form:valid .submit:hover { background: #84143e; transform: translateY(-2px); }
+    form:valid .submit:active { transform: translateY(0); }
+    .ornament {
+      margin: clamp(36px, 6vh, 65px) auto 0;
+      width: 64%;
+      color: #99b1cf;
+    }
+    /* Local destinations for the offline form and recovery link. */
+    .notice {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: none;
+      place-items: center;
+      background: #071830a8;
+      padding: 24px;
+    }
+    .notice:target { display: grid; }
+    body:has(.notice:target) .portal { interactivity: inert; }
+    .notice article {
+      width: min(100%, 390px);
+      padding: 32px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 18px 60px #0b1d3a30;
+    }
+    .notice h2 { margin: 0; letter-spacing: -.025em; }
+    .notice p { color: var(--muted); line-height: 1.55; margin: 14px 0 24px; }
+
+    @media (min-width: 901px) and (max-aspect-ratio: 13/10) {
+      .greeting { margin-top: 4%; }
+      .login { padding-inline: 8%; }
+      .village, .snowman { height: min(52%, 50vw); }
+    }
+    @media (min-width: 901px) and (max-height: 750px) {
+      .login { padding-block: 44px; }
+      .brand { margin-bottom: 36px; }
+      .ornament { margin-top: 32px; }
+      form { margin-top: 28px; }
+    }
+    @media (max-width: 900px) {
+      .portal { grid-template-columns: 1fr; grid-template-rows: clamp(185px, 32svh, 370px) 1fr; }
+      .postcard .greeting {
+        width: 58%;
+        height: 49%;
+        top: 43%;
+        left: 31%;
+      }
+      .wide { display: none; }
+      .compact { display: inline; }
+      .garlands { height: 19%; }
+      #bulb { transform: scale(1 1.25); }
+      .village { height: 46%; }
+      .postcard .snowman { height: 78%; width: 58%; left: 46%; bottom: -7%; }
+      .login { padding: 29px max(24px, 7%); }
+      .brand { font-size: 25px; margin-bottom: 24px; }
+      h1 { font-size: 35px; }
+      .intro { margin-top: 6px; font-size: 15px; }
+      form { margin-top: 26px; }
+      label { font-size: 15px; margin-bottom: 8px; }
+      .field + .field { margin-top: 26px; }
+      .control { min-height: 52px; padding: 0 14px; gap: 10px; }
+      .control svg { width: 19px; }
+      input { height: 48px; }
+      .prefix { padding-right: 11px; }
+      .help { margin-top: 12px; font-size: 14px; }
+      .submit { height: 52px; margin-top: 22px; font-size: 17px; }
+      .ornament { margin-top: 30px; width: 56%; }
+      .bottom-corner { display: none; }
+      .error { font-size: 12px; }
+    }
+    @media (max-width: 900px) and (max-height: 800px) {
+      .login { padding-block: 26px 16px; }
+      .brand { margin-bottom: 18px; font-size: 22px; }
+      h1 { font-size: 31px; }
+      .intro { font-size: 14px; }
+      form { margin-top: 18px; }
+      .submit { margin-top: 16px; }
+      .ornament { margin-top: 20px; }
+    }
+    @media (max-width: 900px) and (max-height: 730px) {
+      .portal { grid-template-rows: clamp(174px, 100svh - 456px, 32svh) 1fr; }
+      .ornament { display: none; }
+    }
+    @media (max-width: 360px) {
+      .login { padding-inline: 18px; }
+      .control { padding-inline: 10px; gap: 8px; }
+      .intro { font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Small hand-drawn motifs shared by the scene and the form. -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <path id="spark" d="M0-12Q1-2 8 0Q1 1 0 12Q-1 2-8 0Q-1-2 0-12Z"/>
+      <path id="arm" d="M0 0V-19M-5-15L0-10L5-15M-3.5-8.5L0-5L3.5-8.5"/>
+      <g id="flake" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#arm"/><use href="#arm" transform="rotate(60)"/>
+        <use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/>
+        <use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+      </g>
+      <g id="bulb">
+        <path d="M0 0V8" stroke="#8192ab" stroke-width="2.6"/>
+        <rect x="-4.8" y="5" width="9.6" height="8" rx="2" fill="#43597b" stroke="#91a4bf" stroke-width=".8"/>
+        <path d="M-4 8H4" stroke="#a9b7c7" stroke-width=".9"/>
+        <path d="M-3.5 12C-12 19-6.5 32 0 32S12 19 3.5 12Z" stroke="#eaf4ff" stroke-opacity=".3"/>
+        <path d="M-2.6 16Q-5.2 19-4 23" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" opacity=".58"/>
+      </g>
+    </defs>
+  </svg>
+
+  <main class="portal" id="login">
+    <div class="postcard" role="img" aria-label="Merry Christmas! A snowman in a winter village. The upper string of lights responds to your phone number and the lower string to your password.">
+      <svg class="stars" aria-hidden="true" viewBox="0 0 760 900" preserveAspectRatio="none">
+        <g class="wide">
+          <g fill="#ffce65">
+            <use href="#spark" transform="translate(135 214) scale(1.05)"/>
+            <use href="#spark" transform="translate(565 161) scale(.8)"/>
+            <use href="#spark" transform="translate(630 423) scale(1.2)"/>
+            <use href="#spark" transform="translate(192 471) scale(.75)"/>
+            <use href="#spark" transform="translate(698 289) scale(.58)"/>
+            <use href="#spark" transform="translate(83 397) scale(.5)"/>
+            <use href="#spark" transform="translate(283 148) scale(.44)"/>
+          </g>
+          <g fill="#fff">
+            <use href="#spark" transform="translate(614 253) scale(.63)"/>
+            <use href="#spark" transform="translate(182 262) scale(.5)"/>
+            <use href="#spark" transform="translate(60 174) scale(.46)"/>
+            <use href="#spark" transform="translate(58 503) scale(.6)"/>
+            <use href="#spark" transform="translate(544 489) scale(.88)"/>
+            <use href="#spark" transform="translate(242 555) scale(.55)"/>
+            <use href="#spark" transform="translate(693 113) scale(.6)"/>
+          </g>
+          <g color="#adcfef" opacity=".8">
+            <use href="#flake" transform="translate(56 280) rotate(17) scale(.92)"/>
+            <use href="#flake" transform="translate(679 197) rotate(-18) scale(1.13)"/>
+            <use href="#flake" transform="translate(697 451) rotate(9) scale(.82)"/>
+            <use href="#flake" transform="translate(121 475) rotate(-12) scale(1.1)"/>
+            <use href="#flake" transform="translate(260 516) rotate(16) scale(.53)"/>
+            <use href="#flake" transform="translate(603 550) rotate(-7) scale(.59)"/>
+          </g>
+        </g>
+        <g class="compact">
+          <g fill="#ffcf61">
+            <use href="#spark" transform="translate(58 278) scale(.9 1.45)"/>
+            <use href="#spark" transform="translate(459 276) scale(.7 1.1)"/>
+            <use href="#spark" transform="translate(694 365) scale(1 1.6)"/>
+            <use href="#spark" transform="translate(349 596) scale(.78 1.4)"/>
+          </g>
+          <g color="#b7d5f4" opacity=".8">
+            <use href="#flake" transform="translate(671 227) scale(.88 1.48) rotate(14)"/>
+            <use href="#flake" transform="translate(458 390) scale(.64 1.1) rotate(-14)"/>
+          </g>
+        </g>
+      </svg>
+
+      <svg class="garlands" viewBox="0 0 760 150" preserveAspectRatio="none" aria-hidden="true">
+        <g class="first">
+          <path class="wire" d="M-20 4Q380 148 780-12"/>
+          <use href="#bulb" class="bulb amber" transform="translate(32 21.4) rotate(-11)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(96 39.4) rotate(-19)"/>
+          <use href="#bulb" class="bulb ice" transform="translate(160 53.4) rotate(-6)"/>
+          <use href="#bulb" class="bulb amber" transform="translate(224 63.6) rotate(-9)"/>
+          <use href="#bulb" class="bulb ice" transform="translate(288 69.8) rotate(4)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(352 72.2) rotate(2)"/>
+          <use href="#bulb" class="bulb amber" transform="translate(416 70.7) rotate(9)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(480 65.3) rotate(2)"/>
+          <use href="#bulb" class="bulb ice" transform="translate(544 55.9) rotate(15)"/>
+          <use href="#bulb" class="bulb amber" transform="translate(608 42.7) rotate(11)"/>
+          <use href="#bulb" class="bulb ice" transform="translate(672 25.7) rotate(25)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(736 4.7) rotate(22)"/>
+        </g>
+        <g class="second">
+          <path class="wire" d="M-20-32Q380 202 780 60"/>
+          <use href="#bulb" class="bulb ice" transform="translate(60 11.0) rotate(-20)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(124 40.1) rotate(-28)"/>
+          <use href="#bulb" class="bulb amber" transform="translate(188 64.3) rotate(-14)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(252 83.7) rotate(-17)"/>
+          <use href="#bulb" class="bulb ice" transform="translate(316 98.2) rotate(-3)"/>
+          <use href="#bulb" class="bulb amber" transform="translate(380 108.0) rotate(-5)"/>
+          <use href="#bulb" class="bulb ice" transform="translate(444 113.0) rotate(4)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(508 113.1) rotate(-3)"/>
+          <use href="#bulb" class="bulb amber" transform="translate(572 108.4) rotate(11)"/>
+          <use href="#bulb" class="bulb pink" transform="translate(636 98.9) rotate(9)"/>
+          <use href="#bulb" class="bulb ice" transform="translate(700 84.6) rotate(23)"/>
+        </g>
+      </svg>
+
+      <!-- Brush lettering. Repeated letters use the same pen strokes. -->
+      <svg class="greeting" viewBox="0 0 636 320" aria-hidden="true">
+        <defs>
+          <linearGradient id="gilding" x2="0" y2="1">
+            <stop stop-color="#ffe19a"/>
+            <stop offset=".62" stop-color="#ffcf61"/>
+            <stop offset="1" stop-color="#f3b537"/>
+          </linearGradient>
+          <path id="r" d="M-12 103Q7 80 13 60C10 46 17 38 24 43C30 48 26 55 22 60Q30 62 43 54C47 51 57 59 54 64C45 77 30 104 41 104C48 104 61 86 66 79Q70 77 70 83C62 96 47 114 34 114C13 114 23 87 35 66Q26 69 19 66Q14 84-6 108Z"/>
+          <path id="s" fill-rule="evenodd" d="M-7 94C0 85 12 67 20 55C22 44 39 39 39 48Q39 53 31 58C26 66 42 85 35 100Q50 92 57 81Q62 77 62 84Q48 107 25 111C13 120-13 111-6 95Q-3 88 5 96L14 103C24 98 19 81 18 69Q5 90-2 99ZM3 100Q4 108 13 107Z"/>
+        </defs>
+        <g transform="rotate(-6 300 150)">
+          <g transform="translate(102 6) scale(1.07)" fill="#fffdf7">
+            <!-- M -->
+            <path d="M7 61C-3 52 2 34 24 21C42 10 71 3 79 16C84 24 66 58 55 83C79 48 110 7 122 10C127 11 134 16 132 22C122 46 111 72 107 86C131 46 161 7 175 8C180 9 189 15 185 23C172 49 147 108 159 108Q170 109 186 83C189 80 192 84 190 88C179 109 161 125 148 119C127 109 146 60 162 32C137 60 120 88 106 111C103 117 88 114 88 106C88 90 103 53 110 35C91 55 59 101 52 113C47 121 32 115 33 109C38 88 65 26 63 21C59 13 16 37 16 58Q15 67 7 61Z"/>
+            <!-- e -->
+            <path fill-rule="evenodd" d="M189 91C184 119 215 99 231 78Q237 77 236 83C219 107 199 121 181 112C163 103 176 67 200 55C214 48 228 55 221 70Q213 85 189 91ZM191 85C207 79 217 60 211 60Q202 61 191 85Z"/>
+            <use href="#r" x="218"/>
+            <use href="#r" x="269"/>
+            <!-- y -->
+            <path fill-rule="evenodd" d="M318 86Q327 72 334 56C339 50 352 55 350 60C343 76 329 105 336 104C345 103 361 76 369 56C372 50 386 54 385 60L360 125Q389 108 404 86C408 81 413 84 410 89Q394 114 356 135C346 157 323 172 306 165C285 155 319 139 339 132L354 95C332 126 305 119 318 86ZM335 141C299 153 302 165 318 157Q329 151 335 141Z"/>
+          </g>
+          <g transform="translate(11 141)" fill="url(#gilding)">
+            <!-- C -->
+            <path d="M106 99C76 141 15 149 6 110C-3 70 47 4 101 5C143 5 124 59 101 62C87 65 82 54 87 52C102 48 124 12 105 13C75 15 18 85 31 116C40 138 79 117 101 93C107 87 110 94 106 99Z"/>
+            <!-- h -->
+            <path fill-rule="evenodd" d="M95 113Q99 97 108 78C118 49 139 0 162 2C185 4 154 55 126 71L117 94C129 77 152 52 163 59C176 67 146 107 157 107Q164 107 183 81Q188 78 187 84C177 100 159 122 144 115C127 108 158 65 149 71C135 80 117 104 111 115C108 121 94 118 95 113ZM131 59C153 40 170 3 160 10Q147 17 131 59Z"/>
+            <use href="#r" x="172" y="3"/>
+            <!-- i -->
+            <path d="M223 91L237 59C239 54 256 56 253 63Q231 111 241 107Q248 107 266 82Q270 81 270 86C249 120 209 132 223 91ZM245 41C245 36 251 26 257 26C273 26 258 49 250 48Q244 47 245 41Z"/>
+            <use href="#s" x="263" y="3"/>
+            <!-- t -->
+            <path d="M309 95Q313 80 326 51L310 52Q303 51 307 46L330 43L345 13C349 6 364 12 361 18L349 41Q383 38 393 43Q396 47 390 47L345 50C337 65 315 111 329 108Q340 107 359 80Q365 78 364 84C342 119 299 134 309 95Z"/>
+            <!-- m -->
+            <path d="M346 110L366 60C369 53 383 58 382 64L372 88C387 67 399 55 407 57C417 60 412 74 406 88C420 67 434 53 444 58C457 64 426 107 437 107Q443 107 463 81Q468 78 467 85C451 110 435 123 424 116C406 106 439 66 430 70Q417 78 395 115C393 120 379 117 381 110C384 99 401 65 394 71Q381 80 361 115C358 120 344 117 346 110Z"/>
+            <!-- a -->
+            <path fill-rule="evenodd" d="M494 99C465 140 437 108 467 72C480 56 500 53 506 64L509 58C512 54 526 58 524 64C515 83 503 108 512 107Q520 106 537 81Q542 79 541 85C528 109 495 135 494 99ZM501 69C498 54 466 95 472 106Q478 113 501 69Z"/>
+            <use href="#s" x="532" y="3"/>
+            <path d="M125 144Q256 104 478 151C420 144 280 125 120 162C98 168 105 151 125 144Z"/>
+          </g>
+        </g>
+      </svg>
+
+      <svg class="village" viewBox="0 0 760 495" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="drift" x2=".13" y2="1">
+            <stop stop-color="#f9fcff"/><stop offset=".45" stop-color="#e2f0ff"/><stop offset="1" stop-color="#b5d0f4"/>
+          </linearGradient>
+          <linearGradient id="pineBlue" x1="0" y1=".6" x2="1" y2=".2">
+            <stop stop-color="#0a2045"/><stop offset=".55" stop-color="#163462"/><stop offset="1" stop-color="#365986"/>
+          </linearGradient>
+          <linearGradient id="pineSnow" x2=".95" y2=".25">
+            <stop stop-color="#779bcd"/><stop offset=".44" stop-color="#b2cff3"/><stop offset="1" stop-color="#f3faff"/>
+          </linearGradient>
+          <linearGradient id="window" x2="0" y2="1">
+            <stop stop-color="#fffacf"/><stop offset=".5" stop-color="#ffdc78"/><stop offset="1" stop-color="#ff9948"/>
+          </linearGradient>
+          <linearGradient id="roof" x2="0" y2="1">
+            <stop stop-color="#eff8ff"/><stop offset="1" stop-color="#8baee0"/>
+          </linearGradient>
+          <radialGradient id="lamplight">
+            <stop stop-color="#ffaf48" stop-opacity=".72"/><stop offset="1" stop-color="#ff9c34" stop-opacity="0"/>
+          </radialGradient>
+          <path id="fir" d="M0 0L-9 30L-5 29L-15 51L-9 49L-21 76L-15 73L-28 102L-19 99L-34 128L-22 125L-37 159H37L22 125L33 129L16 96L26 99L13 73L19 75L8 47L14 50L5 27L9 30Z"/>
+          <g id="forest">
+            <use href="#fir" transform="translate(0 22) scale(.56)"/>
+            <use href="#fir" transform="translate(24 0) scale(.76)"/>
+            <use href="#fir" transform="translate(48 34) scale(.47)"/>
+            <use href="#fir" transform="translate(64 26) scale(.55)"/>
+            <use href="#fir" transform="translate(84 2) scale(.74)"/>
+            <use href="#fir" transform="translate(112 16) scale(.65)"/>
+          </g>
+          <!-- Snow-laden boughs -->
+          <g id="bough">
+            <path fill="url(#pineBlue)" d="M0 0C-14 30-39 46-64 58L-55 59L-66 69Q-50 74-33 69L-40 78Q-18 81-6 75L-3 82Q15 84 29 76L28 81Q49 80 59 72L51 67Q61 69 67 65Q48 52 38 38L38 44Q12 23 0 0Z"/>
+            <path fill="#5d81b3" d="M0 0C-14 24-51 43-63 53Q-76 67-51 66Q-39 66-26 59Q-30 69-15 68Q3 66 13 56Q19 65 33 63Q39 68 56 66Q74 60 56 51Q26 35 0 0Z"/>
+            <path fill="url(#pineSnow)" d="M-3-6Q-16 17-38 30Q-34 33-30 33C-40 41-59 45-65 54C-74 66-48 63-33 56L-16 48Q-32 68-11 62Q2 60 15 49Q19 58 32 57Q38 63 56 61C77 57 55 49 42 39Q29 30 26 25L31 25Q11 9-3-6Z"/>
+            <path fill="#f2f9ff" opacity=".95" d="M0-4Q25 27 33 29L26 29Q42 44 56 49Q71 56 56 61C50 47 35 54 26 39L26 46Q15 43 6 33L6 38Q-10 47-19 46Q-6 32 0-4Z"/>
+          </g>
+          <g id="pine">
+            <path d="M-7 190L-3 263H9L5 190" fill="#24375d"/>
+            <use href="#bough" transform="translate(0 152) scale(1.13)"/>
+            <use href="#bough" transform="translate(-1 120) scale(.98 1.03)"/>
+            <use href="#bough" transform="translate(1 90) scale(.85 .93)"/>
+            <use href="#bough" transform="translate(0 61) scale(.68 .82)"/>
+            <use href="#bough" transform="translate(1 34) scale(.51 .72)"/>
+            <use href="#bough" transform="translate(0 17) scale(.36 .55)"/>
+            <path fill="url(#pineBlue)" d="M0 0L-15 46L-4 43L-8 51L1 47L7 51L4 44L17 45Z"/>
+            <path fill="url(#pineSnow)" d="M-2 2Q0-4 2 2L9 19L7 19Q10 28 17 35Q22 44 5 37Q-3 47-16 42Q-21 40-12 31L-6 20L-10 22Z"/>
+          </g>
+          <g id="pane">
+            <circle r="31" fill="url(#lamplight)"/>
+            <rect x="-10" y="-13" width="20" height="26" rx="2" fill="url(#window)" stroke="#602b37" stroke-width="3"/>
+            <path d="M0-13V13M-10-2H10" stroke="#863e33" stroke-width="2"/>
+            <path d="M-12 13Q-4 10 12 13" fill="none" stroke="#cddffc" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <g id="cabin">
+            <path fill="#263766" d="M35 0H115L162 59V117H35Z"/>
+            <path fill="#412444" d="M3 54L46 4L91 55V117H3Z"/>
+            <path fill="currentColor" d="M4 64L46 14L88 64V117H4Z"/>
+            <path d="M4 68H88M4 76H88M4 84H88M4 92H88M4 100H88M4 108H88" fill="none" stroke="#3a1e41" opacity=".24" stroke-width="1.6"/>
+            <path fill="#182f56" d="M91 55H162V73L91 68Z"/>
+            <use href="#pane" transform="translate(110 85) scale(.76 .9)"/>
+            <use href="#pane" transform="translate(143 85) scale(.76 .9)"/>
+            <use href="#pane" x="24" y="84"/>
+            <circle cx="62" cy="91" r="40" fill="url(#lamplight)"/>
+            <path fill="#502640" d="M48 119V81C48 61 75 61 75 81V119Z"/>
+            <path fill="url(#window)" d="M52 93V80C52 67 71 67 71 80V93Z"/>
+            <path d="M61 70V94M50 82H73" stroke="#8e4133" stroke-width="2"/>
+            <circle cx="69" cy="101" r="1.8" fill="#ffcb62"/>
+            <circle cx="46" cy="46" r="25" fill="url(#lamplight)"/>
+            <circle cx="46" cy="46" r="10" fill="url(#window)" stroke="#56273c" stroke-width="3"/>
+            <path d="M36 46H56M46 36V56" stroke="#874036" stroke-width="2"/>
+            <path fill="#17294e" d="M-11 58L43-6H122L173 60L94 65L46 10L-6 68Z"/>
+            <path fill="url(#roof)" d="M43-7H122L172 54L94 57Z"/>
+            <path d="M77 6L103 37M103 12L126 41M103 49L127 48" fill="none" stroke="#fafcff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+            <path fill="#69314a" d="M103 14V-16H119V15Z"/>
+            <path fill="#372445" d="M114-13H121V15H114Z"/>
+            <path d="M100-17Q112-21 123-17" stroke="#f6fbff" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path fill="#f8fcff" d="M-12 49Q5 28 14 20Q35-10 42-11Q53-14 103-10V-4H57L101 48Q118 44 127 49Q141 44 153 48Q173 45 176 56Q175 62 162 59Q148 63 131 58Q116 62 108 59Q95 65 88 52L47 3Q35 12 20 34Q15 42 10 42Q-5 67-14 60Q-19 56-12 49Z"/>
+          </g>
+        </defs>
+
+        <!-- The distant valley and tree line -->
+        <path fill="#86a6dc" opacity=".55" d="M0 108Q90 128 199 194Q270 238 368 239Q556 212 760 82V421H0Z"/>
+        <path fill="#6b91c7" d="M0 189Q159 168 304 252Q416 309 589 196Q674 138 760 146V435H0Z"/>
+        <g fill="#466da8" opacity=".85">
+          <use href="#forest" x="0" y="130"/>
+          <use href="#forest" x="111" y="172"/>
+          <use href="#forest" x="205" y="193"/>
+          <use href="#forest" x="301" y="224"/>
+          <use href="#forest" x="409" y="209"/>
+          <use href="#forest" x="490" y="177"/>
+          <use href="#forest" x="599" y="144"/>
+          <use href="#forest" x="680" y="122"/>
+        </g>
+        <path fill="#a7c6ed" d="M0 228Q135 225 291 279Q460 340 760 214V437H0Z"/>
+        <g fill="#294e85">
+          <use href="#forest" transform="translate(-10 190) scale(1.1)"/>
+          <use href="#forest" transform="translate(130 218) scale(.84)"/>
+          <use href="#forest" transform="translate(222 238) scale(.71)"/>
+          <use href="#forest" transform="translate(464 212) scale(.9)"/>
+          <use href="#forest" transform="translate(590 155) scale(1.32)"/>
+        </g>
+        <g class="wide">
+          <use href="#cabin" transform="translate(197 251) scale(.51)" color="#553858"/>
+          <use href="#cabin" transform="translate(557 233) scale(-.47 .47)" color="#563452"/>
+          <path fill="url(#drift)" d="M0 298Q119 275 268 313Q531 270 760 287V495H0Z"/>
+          <use href="#pine" transform="translate(656 135) scale(-.67 .66)"/>
+          <use href="#pine" transform="translate(106 122) scale(.76)"/>
+          <use href="#pine" transform="translate(252 193) scale(.54)"/>
+          <use href="#pine" transform="translate(509 210) scale(-.4 .4)"/>
+          <!-- Chimney smoke and warm windows -->
+          <path d="M188 207C205 180 141 174 160 145C161 162 234 166 188 207ZM563 200C575 180 605 181 599 158C615 184 578 187 563 200Z" fill="#bfd6fa" opacity=".44"/>
+          <use href="#cabin" transform="translate(91 237) scale(.89)" color="#9b3651"/>
+          <use href="#cabin" transform="translate(651 223) scale(-.79 .79)" color="#944055"/>
+        </g>
+        <!-- A closer group of houses for the shallow mobile header. -->
+        <g class="compact">
+          <use href="#pine" transform="translate(219 145) scale(-.36 .7)"/>
+          <use href="#cabin" transform="translate(350 231) scale(-.34 .65)" color="#633659"/>
+          <path fill="url(#drift)" d="M0 315Q236 291 389 304T760 287V495H0Z"/>
+          <use href="#pine" transform="translate(109 177) scale(.37 .65)"/>
+          <path d="M196 168C224 119 148 137 168 89C171 122 238 119 196 168Z" fill="#d0e4ff" opacity=".5"/>
+          <use href="#cabin" transform="translate(125 197) scale(.64 1.16)" color="#933152"/>
+          <use href="#pine" transform="translate(256 158) scale(-.41 .76)"/>
+          <use href="#pine" transform="translate(288 212) scale(-.28 .5)"/>
+        </g>
+        <path fill="url(#drift)" d="M0 300Q117 306 175 331Q212 325 242 331C310 341 482 285 760 312V495H0Z"/>
+        <path fill="#aecbf0" d="M760 338Q388 287 139 389L359 362L760 392Z"/>
+
+        <g class="wide">
+          <use href="#pine" transform="translate(719 43) scale(-1.25 1.28)"/>
+          <use href="#pine" transform="translate(29 57) scale(1.27)"/>
+          <use href="#pine" transform="translate(101 213) scale(.71)"/>
+          <use href="#pine" transform="translate(646 230) scale(-.63 .63)"/>
+        </g>
+        <g class="compact">
+          <use href="#pine" transform="translate(736 65) scale(-.67 1.22)"/>
+          <use href="#pine" transform="translate(20 102) scale(.6 1.12)"/>
+          <use href="#pine" transform="translate(67 178) scale(.47 .85)"/>
+          <use href="#pine" transform="translate(692 246) scale(-.32 .55)"/>
+        </g>
+        <path fill="#c9ddfa" d="M0 360Q164 350 320 407Q538 320 760 360V495H0Z"/>
+        <path fill="url(#drift)" d="M0 354Q165 377 363 371Q614 355 760 394V495H0Z"/>
+        <path fill="#f6fbff" d="M0 406Q133 371 261 415Q153 392 0 433ZM760 351Q623 354 531 392Q636 381 760 416Z"/>
+        <path fill="url(#drift)" d="M0 416Q210 395 406 437Q586 441 760 395V495H0Z"/>
+        <path fill="#f3f8ff" d="M0 461Q174 407 416 456Q175 443 72 495H0ZM760 456Q623 422 487 472Q592 452 684 495H760Z"/>
+        <path fill="#fff" d="M59 437Q94 425 156 427Q84 431 59 437ZM554 423Q620 407 692 411Q597 416 554 423Z"/>
+        <g fill="white">
+          <use href="#spark" transform="translate(197 385) scale(.68)"/>
+          <use href="#spark" transform="translate(591 454) scale(.7)"/>
+          <use href="#spark" transform="translate(62 448) scale(.92)"/>
+          <use href="#spark" transform="translate(480 471) scale(.5)"/>
+          <use href="#spark" transform="translate(672 405) scale(.75)"/>
+        </g>
+      </svg>
+
+      <svg class="snowman" viewBox="124 0 512 495" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="powder" cx=".4" cy=".29" r=".73">
+            <stop stop-color="white"/><stop offset=".43" stop-color="#fbfeff"/><stop offset=".75" stop-color="#deedff"/>
+            <stop offset=".94" stop-color="#b2cfef"/><stop offset="1" stop-color="#cce1fc"/>
+          </radialGradient>
+          <radialGradient id="cheek">
+            <stop stop-color="#ff9180"/><stop offset=".46" stop-color="#ffad9c" stop-opacity=".86"/>
+            <stop offset="1" stop-color="#ffb6ac" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="charcoal" cx=".35" cy=".21" r=".86">
+            <stop stop-color="#38506b"/><stop offset=".54" stop-color="#142744"/><stop offset="1" stop-color="#08162d"/>
+          </radialGradient>
+          <linearGradient id="knit" x1=".05" y1=".15" x2=".81" y2=".83">
+            <stop stop-color="#ff6371"/><stop offset=".37" stop-color="#e53154"/><stop offset=".8" stop-color="#b31546"/><stop offset="1" stop-color="#880f40"/>
+          </linearGradient>
+          <linearGradient id="cuff" x2="1" y2=".05">
+            <stop stop-color="#c31f4b"/><stop offset=".23" stop-color="#ff5a68"/><stop offset=".51" stop-color="#eb3556"/><stop offset="1" stop-color="#ae1946"/>
+          </linearGradient>
+          <linearGradient id="scarf" x1="0" y1="0" x2=".08" y2="1">
+            <stop stop-color="#ef3d54"/><stop offset=".55" stop-color="#cf1c49"/><stop offset="1" stop-color="#9b1b4b"/>
+          </linearGradient>
+          <linearGradient id="carrot" x2=".1" y2="1">
+            <stop stop-color="#ffd052"/><stop offset=".55" stop-color="#ff9034"/><stop offset="1" stop-color="#ec5827"/>
+          </linearGradient>
+          <linearGradient id="ribbon" x2=".7" y2="1">
+            <stop stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffcf52"/><stop offset="1" stop-color="#e0a526"/>
+          </linearGradient>
+          <g id="eye">
+            <ellipse cy="2" rx="8.7" ry="11.5" fill="#94b1d6" opacity=".45"/>
+            <ellipse rx="8" ry="10.5" fill="url(#charcoal)"/>
+            <circle cx="-2" cy="-4" r="2.5" fill="white"/>
+            <circle cx="3" cy="2" r="1.2" fill="#a1bfde"/>
+          </g>
+          <g id="button">
+            <circle cy="3" r="10.9" fill="#9abae0" opacity=".6"/>
+            <circle r="10" fill="url(#charcoal)"/>
+            <path d="M-6-3Q-5-6-2-6" fill="none" stroke="#a6c4e1" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g id="twig" fill="none" stroke-linecap="round">
+            <path d="M0 0Q-40-32-69-44Q-86-52-99-80" stroke="#532f38" stroke-width="10"/>
+            <path d="M-70-45Q-63-58-67-75M-82-55L-114-52" stroke="#532f38" stroke-width="7.5"/>
+            <path d="M-96-80Q-89-61-69-48L-65-61M-112-54L-88-57" stroke="#a26450" stroke-width="2.5"/>
+          </g>
+          <g id="pom">
+            <path fill="url(#powder)" d="M-20-16Q-19-24-11-23Q-5-31 2-26Q11-29 15-22Q25-22 24-13Q31-6 26 0Q30 10 23 13Q23 21 14 22Q9 29 1 26Q-7 32-12 25Q-23 25-23 16Q-32 13-27 4Q-33-3-26-10Q-27-17-20-16Z"/>
+            <path d="M-21-3Q-18-15-10-13Q-9-21 1-18" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <path id="diamond" fill-rule="evenodd" d="M0-9L8 0L0 9L-8 0ZM0-3L-2.5 0L0 3L2.5 0Z"/>
+        </defs>
+        <ellipse cx="384" cy="423" rx="183" ry="15" fill="#90afe1" opacity=".53"/>
+        <ellipse cx="380" cy="417" rx="121" ry="14" fill="#658bc9" opacity=".41"/>
+        <use href="#twig" transform="translate(296 308) rotate(31) scale(1.15)"/>
+        <use href="#twig" transform="translate(465 306) scale(-1.07 1.07) rotate(31)"/>
+        <!-- Body and coal buttons -->
+        <path fill="url(#powder)" d="M381 210C309 209 262 273 270 344C277 404 323 425 383 425C449 425 497 396 494 330C491 259 440 211 381 210Z"/>
+        <path fill="#90ade0" opacity=".33" d="M300 251Q376 285 455 244Q463 250 469 260Q408 310 358 283Q350 324 301 355L280 313Q279 274 300 251Z"/>
+        <use href="#button" transform="translate(393 303) scale(1.08)"/>
+        <use href="#button" x="395" y="344"/>
+        <use href="#button" transform="translate(394 384) scale(.91)"/>
+
+        <!-- Scarf ends -->
+        <g stroke-linecap="round" fill="none" stroke-width="5">
+          <path d="M201 267L188 263M199 274L188 272M198 281L185 282M199 287L189 291" stroke="#a41b4a"/>
+          <path d="M269 337L268 349M277 339L277 352M285 340L285 353M293 338L296 349" stroke="#a41b4a"/>
+        </g>
+        <path fill="url(#scarf)" d="M350 245C281 295 279 213 199 256L193 294C247 264 290 337 350 264Z"/>
+        <path fill="#ffded1" d="M217 248Q212 266 211 287L221 286L227 246ZM237 245L247 247L240 288L230 286Z"/>
+        <path fill="url(#knit)" d="M355 248C315 241 268 270 261 337Q279 349 301 341C307 285 348 300 355 248Z"/>
+        <path fill="#ffe9d8" d="M264 320Q285 331 304 325L302 335Q284 340 262 330ZM270 302Q287 313 313 309L308 318Q287 322 266 312Z"/>
+        <!-- The head -->
+        <ellipse cx="381" cy="179" rx="88" ry="80" fill="url(#powder)"/>
+        <path d="M294 176Q365 142 462 149Q453 118 433 110L307 122Q296 146 294 176Z" fill="#91afdc" opacity=".37"/>
+        <ellipse cx="334" cy="204" rx="25" ry="19.5" fill="url(#cheek)"/>
+        <ellipse cx="442" cy="199" rx="21" ry="18" fill="url(#cheek)"/>
+        <use href="#eye" x="352" y="180"/>
+        <use href="#eye" x="420" y="175"/>
+        <path d="M362 211Q384 237 412 208" stroke="#192a44" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g transform="translate(-1 5)">
+          <path d="M381 199Q390 209 431 191L381 192Z" fill="#c38267" opacity=".3"/>
+          <path d="M387 178Q397 176 426 186Q431 189 426 191L390 201C375 203 374 180 387 178Z" fill="url(#carrot)"/>
+          <path d="M394 179L393 184M405 197L404 193M416 184L415 186" stroke="#d76524" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <path d="M328 200L325 204M336 199L333 204M441 195L439 199M448 195L446 198" fill="none" stroke="#fff4e9" stroke-width="2.6" stroke-linecap="round" opacity=".74"/>
+
+        <!-- Ribbed wool hat -->
+        <g transform="rotate(-10 379 134)">
+          <path fill="url(#knit)" d="M298 134C302 78 314 42 359 42C409 39 446 62 458 122Z"/>
+          <path fill="#ff9b98" opacity=".5" d="M323 82C330 53 352 49 372 49Q333 65 323 82Z"/>
+          <g fill="#ffefd8">
+            <use href="#diamond" transform="translate(315 94) rotate(16) scale(.76 .96)"/>
+            <use href="#diamond" transform="translate(337 87) rotate(8)"/>
+            <use href="#diamond" transform="translate(363 84) rotate(3)"/>
+            <use href="#diamond" transform="translate(389 83)"/>
+            <use href="#diamond" transform="translate(415 85) rotate(-8)"/>
+            <use href="#diamond" transform="translate(437 91) rotate(-12) scale(.7 .93)"/>
+            <circle cx="326" cy="90" r="2.3"/><circle cx="350" cy="85" r="2.3"/>
+            <circle cx="376" cy="83" r="2.3"/><circle cx="402" cy="84" r="2.3"/>
+            <circle cx="427" cy="88" r="2.3"/>
+          </g>
+          <path d="M312 82Q370 60 436 76M305 110Q375 86 448 106" fill="none" stroke="#ffdbc3" stroke-width="3"/>
+          <path fill="url(#cuff)" d="M296 117C320 105 420 97 457 111C470 116 474 153 458 151C393 141 345 148 299 157C282 160 282 124 296 117Z"/>
+          <path d="M297 125L298 149M310 121L311 146M324 117L326 144M338 115L340 141M353 114L354 140M368 112L369 138M383 112L384 138M398 112L398 138M413 112L413 138M427 113L427 139M440 114L441 140M453 117L455 143" fill="none" stroke="#7c0b39" stroke-opacity=".45" stroke-linecap="round" stroke-width="4.2"/>
+          <path d="M297 119Q340 102 430 108" fill="none" stroke="#ff8583" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          <use href="#pom" x="354" y="36"/>
+        </g>
+
+        <!-- Scarf wrapped around the neck -->
+        <path fill="url(#scarf)" d="M309 221Q376 259 451 224C466 218 475 250 463 258C427 283 338 287 295 256Q281 243 309 221Z"/>
+        <path fill="#ffe6cb" d="M321 227Q307 240 308 264L318 268Q318 246 331 231ZM346 235Q335 257 337 274L349 276Q347 256 357 237ZM426 233Q440 248 438 270L449 266Q451 245 437 229Z"/>
+        <path d="M296 254Q371 286 462 252C438 282 332 295 296 254Z" fill="#780f38" opacity=".27"/>
+        <path d="M310 222Q368 257 450 225" fill="none" stroke="#ff7479" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Parcels -->
+        <ellipse cx="505" cy="424" rx="89" ry="10" fill="#7594c9" opacity=".46"/>
+        <g transform="translate(510 381) rotate(6)">
+          <path d="M-46-32H46V40H-46Z" fill="url(#knit)"/>
+          <path d="M-46-12H46V-3L-46-9Z" fill="#8d103c"/>
+          <rect x="-50" y="-36" width="100" height="23" rx="4" fill="url(#cuff)"/>
+          <path d="M-8-35H9V40H-8Z" fill="url(#ribbon)"/>
+          <path d="M-1-38C-52-41-29-81-2-39Q-12-68-31-60C-54-51-33-30-1-34ZM1-37C52-42 31-80 2-37Q15-71 33-60C52-48 35-30 1-34Z" fill="#e0a526"/>
+          <path d="M0-37C-17-74-55-45 0-37C23-79 55-45 0-37Z" fill="none" stroke="url(#ribbon)" stroke-width="7"/>
+          <rect x="-8" y="-44" width="16" height="11" rx="4" fill="#ffe18a"/>
+          <g color="#ffb0aa">
+            <use href="#flake" transform="translate(27 17) scale(.61)"/>
+            <use href="#flake" transform="translate(-28 7) scale(.45)"/>
+          </g>
+        </g>
+        <g transform="translate(458 406) rotate(-6)">
+          <rect x="-30" y="-21" width="60" height="48" rx="2" fill="url(#ribbon)"/>
+          <path d="M-30-9H30V-3L-30-5Z" fill="#e59424"/>
+          <rect x="-33" y="-23" width="66" height="15" rx="2" fill="#ffdc73"/>
+          <path d="M-5-23V27H6V-23Z" fill="#be1945"/>
+          <path d="M0-23C-15-57-39-25 0-23C13-55 41-29 0-23Z" fill="none" stroke="#dc2c4e" stroke-width="5"/>
+          <circle cy="-25" r="5.2" fill="#f9495d"/>
+        </g>
+        <path d="M164 428Q216 406 274 422Q288 415 325 423Q305 425 287 432Q227 423 164 428ZM523 429Q538 415 564 422Q604 414 629 433Q582 425 523 429Z" fill="#f6fbff"/>
+        <ellipse cx="362" cy="438" rx="43" ry="3" fill="white"/>
+      </svg>
+
+      <!-- Two seamless sheets of snow with different depths and speeds. -->
+      <div class="snow" aria-hidden="true">
+        <svg>
+          <defs>
+            <pattern id="dust" patternUnits="userSpaceOnUse" width="254" height="277" fill="#eaf4ff">
+              <circle cx="24" cy="29" r="1.6"/><circle cx="79" cy="52" r="1.1"/>
+              <circle cx="146" cy="13" r="1.1"/><circle cx="156" cy="92" r="2"/>
+              <circle cx="219" cy="31" r="1.5"/><circle cx="195" cy="139" r="1"/>
+              <circle cx="109" cy="135" r="1.3"/><circle cx="48" cy="108" r="1.2"/>
+              <circle cx="70" cy="238" r="1.9"/><circle cx="12" cy="193" r="1"/>
+              <circle cx="161" cy="231" r="1"/><circle cx="234" cy="213" r="1.4"/>
+              <circle cx="127" cy="189" r="1.4"/><circle cx="185" cy="178" r="1.2"/>
+              <circle cx="218" cy="255" r=".8"/><circle cx="65" cy="161" r="1.9"/>
+            </pattern>
+          </defs>
+          <g fill="url(#dust)" opacity=".71">
+            <rect id="far-snow" width="100%" height="50%"/>
+            <use href="#far-snow" y="50%"/>
+          </g>
+        </svg>
+        <svg class="near">
+          <defs>
+            <pattern id="flakes" patternUnits="userSpaceOnUse" width="389" height="356" fill="white">
+              <circle cx="15" cy="16" r="3.5"/><circle cx="203" cy="142" r="2.7"/>
+              <circle cx="93" cy="74" r="2.9"/><circle cx="370" cy="275" r="2.1"/>
+              <circle cx="285" cy="80" r="2.2"/><circle cx="360" cy="178" r="3.5"/>
+              <circle cx="256" cy="293" r="3.6"/><circle cx="147" cy="229" r="2"/>
+              <circle cx="47" cy="217" r="2.7"/><circle cx="99" cy="322" r="2.6"/>
+              <circle cx="211" cy="38" r="1.9"/><circle cx="67" cy="133" r="1.6"/>
+            </pattern>
+          </defs>
+          <g fill="url(#flakes)" opacity=".8">
+            <rect id="near-snow" width="100%" height="50%"/>
+            <use href="#near-snow" y="50%"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <section class="login" aria-labelledby="welcome">
+      <svg viewBox="0 0 200 220" class="corner top-corner" aria-hidden="true">
+        <g id="frosted-corner">
+          <use href="#flake" transform="translate(133 78) rotate(13) scale(3.9)"/>
+          <use href="#flake" transform="translate(48 122) rotate(-18) scale(1.1)"/>
+          <use href="#spark" fill="currentColor" transform="translate(117 173) scale(.84)"/>
+          <use href="#spark" fill="currentColor" transform="translate(17 60) scale(.66)"/>
+        </g>
+      </svg>
+      <svg viewBox="0 0 200 220" class="corner bottom-corner" aria-hidden="true">
+        <use href="#frosted-corner"/>
+      </svg>
+
+      <div class="content">
+        <div class="brand">
+          <svg viewBox="0 0 58 64" aria-hidden="true">
+            <path fill="currentColor" fill-rule="evenodd" d="M13 18H36C52 18 56 34 46 39C59 43 54 62 38 62H13V43H24V53H36C43 53 43 44 36 44H29V35H35C42 35 42 27 35 27H24V38H13Z"/>
+            <g transform="rotate(-19 21 21)">
+              <path fill="#ce2142" d="M3 13C9 1 14-3 24 0Q31 1 34 17H9L10 9Z"/>
+              <path fill="#9b1b4b" d="M4 12Q7 4 18 4Q12 6 13 15H8L10 10Z"/>
+              <rect x="7" y="13" width="30" height="8" rx="4" fill="#fff" stroke="#d4e1f0" stroke-width="1.2"/>
+              <circle cx="3.5" cy="13" r="4.3" fill="#fff" stroke="#d4e1f0" stroke-width="1.2"/>
+            </g>
+          </svg>
+          Brocamp
+        </div>
+        <h1 id="welcome">Welcome back!</h1>
+        <p class="intro">Log in to your Brocamp Campus student portal.</p>
+
+        <!-- Intentionally unnamed fields keep credentials out of the local URL. -->
+        <form action="#validated" method="get">
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <div class="control">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7.7 3H4.5Q2.4 3 2.8 6.3C3.8 13.5 10.6 20.5 18 21.3Q21 21.5 21 19.3V16.5Q21 15 19.6 14.6L16.6 13.9Q15.7 13.6 15 14.3L13.4 16Q9.5 14.1 7.9 10.6L9.6 9Q10.3 8.3 10 7.4L9.2 4.3Q9 3 7.7 3Z"/>
+              </svg>
+              <span id="prefix" class="prefix">+91</span>
+              <input type="tel" id="phone" inputmode="numeric" autocomplete="tel-national"
+                     placeholder="10-digit phone number" required pattern="[0-9]{10}"
+                     title="Enter exactly 10 digits" aria-describedby="prefix phone-error">
+            </div>
+            <p class="error" id="phone-error" aria-live="polite">Santa can’t find that number</p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="control">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true">
+                <rect x="3.7" y="10" width="16.6" height="11.3" rx="2.7"/>
+                <path d="M7 10V7.4a5 5 0 0 1 10 0V10M12 14.5V17"/>
+              </svg>
+              <input type="password" id="password" autocomplete="current-password"
+                     placeholder="Enter your password" required minlength="8" pattern=".{8,}"
+                     title="Use at least 8 characters" aria-describedby="password-error">
+            </div>
+            <p class="error" id="password-error" aria-live="polite">Use at least 8 characters</p>
+          </div>
+          <p class="help"><a href="#recovery">Forgot password?</a></p>
+          <button class="submit" type="submit">
+            Log in
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12H20M13 5L20 12L13 19"/>
+            </svg>
+          </button>
+        </form>
+        <svg class="ornament" viewBox="0 0 300 36" aria-hidden="true">
+          <path d="M0 18H104M196 18H300" stroke="#dae4f0" stroke-width="1.5"/>
+          <use href="#spark" fill="var(--gold)" transform="translate(117 18) scale(.53)"/>
+          <use href="#flake" transform="translate(150 18) scale(.85)"/>
+          <use href="#spark" fill="var(--gold)" transform="translate(183 18) scale(.53)"/>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <section class="notice" id="recovery" aria-labelledby="reset-title" tabindex="-1">
+    <article>
+      <h2 id="reset-title">Forgot password?</h2>
+      <p>Contact your campus coordinator for help resetting your password. Have your registered phone number ready.</p>
+      <a href="#login">Back to login</a>
+    </article>
+  </section>
+  <section class="notice" id="validated" aria-labelledby="validated-title" tabindex="-1">
+    <article>
+      <h2 id="validated-title">Format check passed</h2>
+      <p>Your phone number and password meet the requirements. This offline demo can’t sign you in to Brocamp Campus.</p>
+      <a href="#login">Back to login</a>
+    </article>
+  </section>
+</body>
+</html>
